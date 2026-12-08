@@ -16,7 +16,15 @@ When the nameplate goes away, the game sends `NAME_PLATE_UNIT_REMOVED`, and the 
 
 A ticker does one emote in each second at the maximum. Each player gets one `/rude` until the next login or UI reload. While an addon restriction is active (for example combat or an encounter), the queue waits.
 
-The addon uses `C_ChatInfo.PerformEmote("RUDE", unit)`, the same function as the `/rude` command. When the game does not have this function, the addon uses `DoEmote`. The game writes the emote line in the chat. The addon writes no chat line of its own.
+The addon uses `C_ChatInfo.PerformEmote("RUDE", unit)`, the same function as the `/rude` command. When the game does not have this function, the addon uses `DoEmote`. The game writes the emote line in the chat. The addon writes a chat line only after a slash command.
+
+## Slash command
+
+- `/autorude on` starts the addon. The addon then examines each nameplate that shows.
+- `/autorude off` stops the addon and removes all units from the queue.
+- `/autorude` with no text shows if the addon is on or off.
+
+The addon keeps the on or off value in its SavedVariables (`GRIP_AutoRude_DB`). The addon is on by default.
 
 ## What you must do
 

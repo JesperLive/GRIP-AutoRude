@@ -1,5 +1,11 @@
 std = "lua51"
 
+globals = {
+	"GRIP_AutoRude_DB",
+	"SLASH_GRIPAUTORUDE1",
+	"SlashCmdList",
+}
+
 read_globals = {
 	"C_ChatInfo",
 	"C_NamePlate",
@@ -9,6 +15,7 @@ read_globals = {
 	"DoEmote",
 	"Enum",
 	"issecretvalue",
+	"print",
 	"UnitExists",
 	"UnitFactionGroup",
 	"UnitGUID",

@@ -3,6 +3,7 @@
 ## Notes: Does the /rude emote one time at each player of the opposite faction in nameplate range. Part of GRIP (Gameplay Refinement & Interface Platform).
 ## Author: Sataana
 ## Version: @project-version@
+## SavedVariables: GRIP_AutoRude_DB
 ## IconTexture: Interface\Icons\Ability_Warrior_BattleShout
 ## Category: GRIP
 ## Group: GRIP-AutoRude
