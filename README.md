@@ -24,7 +24,7 @@ Show the nameplates of enemy players. The addon cannot see a player that has no 
 
 ## Release
 
-A `v*` tag starts `.github/workflows/release.yml`. The BigWigs packager uploads to CurseForge when the repository has the `CF_API_KEY` secret, and to Wago when it has the `WAGO_API_TOKEN` secret. The packager does not upload WoW Forever files to WoWInterface. Upload the zip from the GitHub release to WoWInterface manually.
+A `v*` tag starts `.github/workflows/release.yml`. The BigWigs packager uploads to CurseForge when the repository has the `CF_API_KEY` secret, and to Wago when it has the `WAGO_API_TOKEN` secret. The workflow gives the packager no WoWInterface token. Thus the packager does not upload to WoWInterface. Upload the zip from the GitHub release to WoWInterface manually.
 
 ## Licence
 
