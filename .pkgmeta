@@ -1,0 +1,20 @@
+package-as: GRIP-AutoRude
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+license-output: LICENSE
+
+enable-nolib-creation: no
+
+ignore:
+  - "*.yml"
+  - "*.yaml"
+  - .github
+  - .gitattributes
+  - .gitignore
+  - .luacheckrc
+  - Branding
+  - CHANGELOG.md
+  - README.md

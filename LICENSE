@@ -1,0 +1,167 @@
+GRIP - Auto Rude
+Copyright (c) 2026 Sataana (MrSataana / JesperLive)
+All Rights Reserved.
+Licence version 2.
+
+By downloading, installing or using the Work you accept this licence. If you
+do not accept it, do not download, install or use the Work.
+
+1. WHAT THIS COVERS
+
+"the Work" means every file in this distribution EXCEPT bundled third party
+material, wherever in the distribution that material sits. The Work includes
+source code, user interface layouts, media, documentation, locale files and
+test files.
+
+Bundled third party material is NOT part of the Work and is NOT covered by
+this licence. Each item belongs to its own authors and is used under its own
+terms, whether or not it carries a licence file of its own. No claim of
+ownership is made over any of it. When this version of the licence was
+published, the Work bundled no third party material.
+
+2. WHAT YOU MAY DO
+
+Subject to section 3, you are granted a personal, non-exclusive,
+non-transferable, non-sublicensable and revocable permission to:
+
+    a) download one copy of the Work from a designated channel;
+    b) install that copy in your own World of Warcraft AddOns directory;
+    c) run it, unmodified, as a World of Warcraft addon; and
+    d) make the incidental copies that the game client, your operating system
+       and your addon manager create in the course of (b) and (c), together with
+       one backup copy.
+
+A designated channel is a place where the copyright holder publishes the Work
+under this licence. When this version of the licence was published, those
+were the GRIP - Auto Rude project pages on CurseForge, Wago and
+WoWInterface.
+
+This permission is granted to you personally. It does not pass to anyone else,
+and it ends automatically if you breach section 3.
+
+3. WHAT YOU MAY NOT DO
+
+All rights not expressly granted in section 2 are reserved. Without limiting
+that, you may not:
+
+    a) copy, distribute, mirror, rehost, republish, upload or otherwise make
+       the Work or any part of it available to any other person, whether or not
+       for payment, and whether or not modified;
+    b) modify, adapt, translate, port or create derivative works of the Work,
+       or of any part of it, by any means, whether by hand or automated, and
+       including by paraphrasing or rewriting it;
+    c) extract, reuse or incorporate any portion of the Work, whether in its
+       original form or paraphrased or rewritten by any means, into any other
+       software, addon, library, service or product;
+    d) sublicense the Work, or purport to place it or any part of it under any
+       other licence, including any open source licence;
+    e) sell, rent, lease or commercially exploit the Work;
+    f) use the Work or any part of it as input to train, fine tune, evaluate or
+       otherwise develop any machine learning model or dataset, including by
+       text and data mining; or
+    g) give the Work or any part of it to any automated system, including a
+       language model, coding assistant or agent, as input, context or
+       reference material in order to produce code, text or other material
+       for use outside the Work.
+
+Section 3(g) does not restrict assistive technology, such as a screen reader
+or a translation tool, that you use to read or operate the Work, or asking an
+automated system for help with installing, configuring or using your own
+copy of the Work.
+
+Sections 3(f) and 3(g) are an express reservation of rights, including for
+the purposes of Article 4(3) of Directive (EU) 2019/790 on copyright and
+related rights in the Digital Single Market, and of any equivalent law.
+
+A copy of the Work obtained from anywhere other than a designated channel is
+not authorised, and section 2 does not apply to it.
+
+4. THE SOURCE BEING READABLE IS NOT A GRANT
+
+The Work ships as readable source because the platform it runs on requires
+addon code to be completely visible and not obfuscated. That requirement is
+met deliberately and in full.
+
+Being able to read a file is not permission to copy it, reuse it, or
+redistribute it. Nothing in section 2 or in the readability of these files
+grants any right listed in section 3.
+
+5. RIGHTS THIS LICENCE DOES NOT TOUCH
+
+Nothing in this licence excludes or restricts any act that a lawful user of a
+computer program is permitted to do by law and cannot be prevented by
+agreement. In the United Kingdom that includes the acts permitted by sections
+50A, 50B and 50BA of the Copyright, Designs and Patents Act 1988, and in the
+European Union the acts permitted by Articles 5 and 6 of Directive 2009/24/EC.
+Any term of this licence that would purport to restrict such an act does not
+apply to that act, and the rest of this licence continues in force.
+
+6. TRADEMARKS AND THIRD PARTY RIGHTS
+
+This licence grants no right to use the name GRIP, the name Auto Rude, or
+any associated logo or branding.
+
+The Work is an unofficial addon for World of Warcraft. It is not affiliated
+with, endorsed by, or sponsored by Blizzard Entertainment, Inc. World of
+Warcraft and Blizzard Entertainment are trademarks or registered trademarks of
+Blizzard Entertainment, Inc. in the United States and other countries.
+
+7. NO WARRANTY
+
+The Work is provided "as is", without warranty of any kind, express or implied,
+including the warranties of merchantability, fitness for a particular purpose
+and non-infringement.
+
+8. LIABILITY
+
+To the fullest extent permitted by law, the copyright holder is not liable for
+any claim, damages or other liability, whether in contract, tort or otherwise,
+arising from or in connection with the Work or its use.
+
+Nothing in this licence limits or excludes liability for death or personal
+injury caused by negligence, for fraud or fraudulent misrepresentation, or for
+any other liability that cannot lawfully be limited or excluded. If you are a
+consumer, this licence does not affect your statutory rights.
+
+9. TERMINATION
+
+The permission in section 2 ends automatically, without notice, if you breach
+section 3. On termination you must delete every copy of the Work in your
+possession or control.
+
+10. PERMISSION AND CONTACT
+
+Any use beyond section 2 requires express written permission from the copyright
+holder in advance. A permission may be limited to a purpose, a part of the Work
+or a period of time, and it may carry conditions. Unless it says otherwise, it
+requires this credit, shown in the description of the other work and in each
+file that holds the permitted material:
+
+    Contains material from GRIP - Auto Rude by Sataana, used with
+    permission.
+
+Requests for permission, and reports of unauthorised copies, go to
+contact@griphub.dev.
+
+11. GOVERNING LAW
+
+This licence, and any dispute arising from it or from the Work, is governed by
+the law of England and Wales, and the courts of England and Wales have
+jurisdiction. If you are a consumer, you keep any right you have to bring
+proceedings in the courts of the country where you live, and any protection
+that the law of that country gives you and that cannot be excluded by
+agreement.
+
+12. SEVERABILITY
+
+If a court or other competent authority finds any part of this licence invalid
+or unenforceable, that part applies only to the extent that it can, and the
+rest of this licence continues in force.
+
+13. MORAL RIGHTS
+
+Sataana asserts the right to be identified as the author of the documentation,
+guide, written text and artwork in the Work, under sections 77 and 78 of the
+Copyright, Designs and Patents Act 1988.
+
+Signed: Jesper Driessen (Sataana), 2026-12-06
