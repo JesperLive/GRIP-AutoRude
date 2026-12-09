@@ -29,9 +29,9 @@ The addon adds the unit to a queue when:
 - the faction of the unit and your faction are Alliance or Horde, and they are different
 - the unit did not get the `/rude` from you after the last login or UI reload
 
-When the last emote is one second ago or more, the addon does the emote immediately. Thus a short mouseover also gets its emote. After that, a ticker does one emote in each second at the maximum. Each player gets one `/rude` until the next login or UI reload. While an addon restriction is active (for example combat or an encounter), the queue waits.
+When the last emote is 0.5 seconds ago or more, the addon does the emote immediately. Thus a short mouseover also gets its emote. After that, a ticker does one emote in each 0.5 seconds at the maximum. Each player gets one `/rude` until the next login or UI reload. While an addon restriction other than combat is active (for example an encounter), the queue waits. Combat does not stop the emotes.
 
-At the time of the emote, the addon finds a unit token that shows the player at that time. When no token shows the player, the addon removes the player from the queue but does not record the emote. Thus the player can go into the queue again. A player from the chat source is different: the addon does the emote by name.
+At the time of the emote, the addon finds a unit token that shows the player at that time. When no token shows the player, the addon removes the player from the queue but does not record the emote. Thus the player can go into the queue again. A player from the chat source is different: the addon does the emote by name. When the game prevents the emote, the addon puts the player at the front of the queue and tries again at the next tick.
 
 The addon uses `C_ChatInfo.PerformEmote("RUDE", unit)`, the same function as the `/rude` command. For a player from the chat source with no unit token, it uses the name of the player as `unit`. When the game does not have this function, the addon uses `DoEmote`. The game writes the emote line in the chat. The addon writes a chat line only after a slash command.
 

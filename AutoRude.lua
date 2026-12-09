@@ -1,7 +1,7 @@
 -- GRIP - Auto Rude: this addon does the /rude emote at players of the opposite faction.
 -- The game makes a nameplate only for a player that you can attack. Thus the addon gets players
 -- from the nameplates, the target, the mouseover, the focus, the soft targets and the targets of units.
--- It does one emote for each player: the first immediately, then one in each second at the maximum.
+-- It does one emote for each player: the first immediately, then one in each 0.5 seconds at the maximum.
 --
 -- The addon also gets players who use /say or do an emote near you. When no unit token shows such a
 -- player, the addon does the emote by name. A player who is too far gets an emote with no target.
@@ -23,7 +23,7 @@ local IsSecret = issecretvalue or function()
 end;
 
 -- The time in seconds between two emotes. The server limit is one emote in each 0.25 seconds.
-local INTERVAL = 1;
+local INTERVAL = 0.5;
 
 local PREFIX = "|cff00cc66GRIP-AutoRude:|r ";
 
@@ -46,8 +46,14 @@ local function IsOn()
 	return not (type(GRIP_AutoRude_DB) == "table" and GRIP_AutoRude_DB.enabled == false);
 end
 
--- Tells if an addon restriction is active or starts. Then the emote must wait.
+-- Tells if an addon restriction other than combat is active or starts. Then the emote must wait.
+-- On a client that has no Combat type, the function examines each type.
 -- If a value is secret, the function tells that a restriction is active.
+--
+-- The Combat restriction does not stop the emote. A measurement on 2026-12-09 showed this.
+-- PerformEmote("RUDE", "target") from /run did the emote and gave the value "false".
+-- At that time, the condition of the Combat type was Active. The condition of each other type
+-- was Inactive.
 local function Restricted()
 	if not C_RestrictedActions or not Enum.AddOnRestrictionType or not Enum.AddOnRestrictionState then
 		return false;
@@ -58,16 +64,20 @@ local function Restricted()
 		return false;
 	end
 	local inactive = Enum.AddOnRestrictionState.Inactive;
+	local combat = Enum.AddOnRestrictionType.Combat;
 	for _, kind in pairs(Enum.AddOnRestrictionType) do
-		if GetState then
-			local state = GetState(kind);
-			if IsSecret(state) or state ~= inactive then
-				return true;
-			end
-		else
-			local active = IsActive(kind);
-			if IsSecret(active) or active then
-				return true;
+		-- Do not examine the Combat type.
+		if combat == nil or kind ~= combat then
+			if GetState then
+				local state = GetState(kind);
+				if IsSecret(state) or state ~= inactive then
+					return true;
+				end
+			else
+				local active = IsActive(kind);
+				if IsSecret(active) or active then
+					return true;
+				end
 			end
 		end
 	end
@@ -237,7 +247,7 @@ local function CurrentToken(entry)
 end
 
 -- Does one emote at the maximum. The ticker starts this function one time in each INTERVAL.
--- Enqueue also starts it when the last emote is INTERVAL seconds ago or more.
+-- AddEntry also starts it when the last emote is INTERVAL seconds ago or more.
 function Process()
 	if #queue == 0 then
 		if ticker then
@@ -267,9 +277,18 @@ function Process()
 		local entry = table.remove(queue, 1);
 		local unit = CurrentToken(entry) or entry.name;
 		if unit then
+			-- PerformEmote gives the value "true" when the game prevents the emote and does no emote
+			-- (ChatFrameEditBox.lua puts the value in "restricted"). Then put the entry at the
+			-- front of the queue again. The ticker tries again after INTERVAL. A secret value or
+			-- an other value counts as an emote, because the game can have done the emote. Thus
+			-- the addon does not do a second emote at the same player.
+			local restricted = PerformEmote("RUDE", unit);
+			if not IsSecret(restricted) and restricted == true then
+				table.insert(queue, 1, entry);
+				return;
+			end
 			done[entry.guid] = true;
 			lastEmote = GetTime();
-			PerformEmote("RUDE", unit);
 			return;
 		end
 	end
