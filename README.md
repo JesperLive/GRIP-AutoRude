@@ -1,20 +1,31 @@
 # GRIP - Auto Rude
 
-A WoW addon. It does the `/rude` emote one time at each player of the opposite faction in nameplate range.
+A WoW addon. It does the `/rude` emote one time at each player of the opposite faction near you.
 
 Part of GRIP (Gameplay Refinement & Interface Platform) by Sataana.
 
 ## How the addon operates
 
-The game sends `NAME_PLATE_UNIT_ADDED` when a nameplate shows. The addon then examines the unit. It adds the unit to a queue when:
+The game has no function that gives all the players near you. An addon can see a player only through a unit token. The game makes a nameplate only for a player that you can attack. Thus the addon examines a unit from each of these sources:
+
+- a nameplate that shows (`NAME_PLATE_UNIT_ADDED`)
+- your target (`PLAYER_TARGET_CHANGED`)
+- your mouseover (`UPDATE_MOUSEOVER_UNIT`)
+- your focus (`PLAYER_FOCUS_CHANGED`)
+- your soft targets (`PLAYER_SOFT_ENEMY_CHANGED`, `PLAYER_SOFT_FRIEND_CHANGED` and `PLAYER_SOFT_INTERACT_CHANGED`)
+- the target of an other unit (`UNIT_TARGET`)
+
+The addon uses only the items of this list that the game client has. Some clients do not have the three soft target items. At login and after a loading screen, the addon also examines each nameplate that shows, your target and your focus.
+
+The addon adds the unit to a queue when:
 
 - the unit is a player
 - the faction of the unit and your faction are Alliance or Horde, and they are different
 - the unit did not get the `/rude` from you after the last login or UI reload
 
-When the nameplate goes away, the game sends `NAME_PLATE_UNIT_REMOVED`, and the addon removes the unit from the queue. At login and after a loading screen, the addon also examines each nameplate that shows.
+When the last emote is one second ago or more, the addon does the emote immediately. Thus a short mouseover also gets its emote. After that, a ticker does one emote in each second at the maximum. Each player gets one `/rude` until the next login or UI reload. While an addon restriction is active (for example combat or an encounter), the queue waits.
 
-A ticker does one emote in each second at the maximum. Each player gets one `/rude` until the next login or UI reload. While an addon restriction is active (for example combat or an encounter), the queue waits.
+At the time of the emote, the addon finds a unit token that shows the player at that time. When no token shows the player, the addon removes the player from the queue but does not record the emote. Thus the player can go into the queue again.
 
 The addon uses `C_ChatInfo.PerformEmote("RUDE", unit)`, the same function as the `/rude` command. When the game does not have this function, the addon uses `DoEmote`. The game writes the emote line in the chat. The addon writes a chat line only after a slash command.
 
@@ -28,7 +39,7 @@ The addon keeps the on or off value in its SavedVariables (`GRIP_AutoRude_DB`). 
 
 ## What you must do
 
-Show the nameplates of enemy players. The addon cannot see a player that has no nameplate.
+Show the nameplates of enemy players. The game makes a nameplate only for a player that you can attack. For a player that you cannot attack, target the player, put the mouse on the player, or set the player as your focus. An example is a player of the opposite faction with no PvP flag. The addon cannot see a player that no unit token shows.
 
 ## Release
 

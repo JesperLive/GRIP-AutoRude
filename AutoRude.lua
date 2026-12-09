@@ -1,6 +1,7 @@
 -- GRIP - Auto Rude: this addon does the /rude emote at players of the opposite faction.
--- When a nameplate of such a player shows, the addon adds the player to a queue.
--- It does the emote one time for each player, with one emote in each second at the maximum.
+-- The game makes a nameplate only for a player that you can attack. Thus the addon gets players
+-- from the nameplates, the target, the mouseover, the focus, the soft targets and the targets of units.
+-- It does one emote for each player: the first immediately, then one in each second at the maximum.
 -- The slash commands /autorude on and /autorude off start and stop the addon.
 -- The source of the API facts is grip_hub, build 12.1.7.71319.
 
@@ -27,10 +28,12 @@ local PREFIX = "|cff00cc66GRIP-AutoRude:|r ";
 -- SavedVariables, thus a login or a UI reload removes its entries.
 local done = {};
 
--- An array of entries { unit = nameplate unit token, guid = GUID }.
+-- An array of entries { unit = unit token at the sighting, guid = GUID }.
 local queue = {};
 
 local ticker = nil;
+-- The time from GetTime() of the last emote, or nil before the first emote.
+local lastEmote = nil;
 local Process;
 
 -- Tells if the addon is on. The addon is on by default. It is off only after
@@ -110,24 +113,40 @@ local function Enqueue(unit)
 		end
 	end
 	queue[#queue + 1] = { unit = unit, guid = guid };
-	if ticker == nil then
+	if ticker ~= nil then
+		return;
+	end
+	-- Do the first emote immediately, because a mouseover or a soft target can go away in less
+	-- than INTERVAL. The limit of one emote in each INTERVAL stays.
+	if lastEmote == nil or GetTime() - lastEmote >= INTERVAL then
+		Process();
+	end
+	if ticker == nil and #queue > 0 then
 		ticker = C_Timer.NewTicker(INTERVAL, Process);
 	end
 end
 
--- Removes each entry of the queue that has this nameplate unit token.
-local function Dequeue(unit)
-	if IsSecret(unit) or type(unit) ~= "string" then
-		return;
+-- Gives a unit token that shows the player of the entry at this time, else nil.
+-- The addon tries the token of the entry first. Then it gets a token from UnitTokenFromGUID.
+local function CurrentToken(entry)
+	if CandidateGuid(entry.unit) == entry.guid then
+		return entry.unit;
 	end
-	for i = #queue, 1, -1 do
-		if queue[i].unit == unit then
-			table.remove(queue, i);
-		end
+	if not UnitTokenFromGUID then
+		return nil;
 	end
+	local token = UnitTokenFromGUID(entry.guid);
+	if IsSecret(token) or type(token) ~= "string" then
+		return nil;
+	end
+	if CandidateGuid(token) == entry.guid then
+		return token;
+	end
+	return nil;
 end
 
 -- Does one emote at the maximum. The ticker starts this function one time in each INTERVAL.
+-- Enqueue also starts it when the last emote is INTERVAL seconds ago or more.
 function Process()
 	if #queue == 0 then
 		if ticker then
@@ -149,13 +168,18 @@ function Process()
 	if Restricted() then
 		return;
 	end
-	local entry = table.remove(queue, 1);
-	-- Stop when the token shows a different unit or no unit at this time.
-	if CandidateGuid(entry.unit) ~= entry.guid then
-		return;
+	-- When no token shows the player of an entry at this time, remove the entry but do not
+	-- record the GUID in done. Then the player can go into the queue again when a token shows it.
+	while #queue > 0 do
+		local entry = table.remove(queue, 1);
+		local unit = CurrentToken(entry);
+		if unit then
+			done[entry.guid] = true;
+			lastEmote = GetTime();
+			PerformEmote("RUDE", unit);
+			return;
+		end
 	end
-	done[entry.guid] = true;
-	PerformEmote("RUDE", entry.unit);
 end
 
 -- Examines each nameplate that shows at this time.
@@ -184,13 +208,44 @@ function handlers.NAME_PLATE_UNIT_ADDED(unit)
 	Enqueue(unit);
 end
 
-function handlers.NAME_PLATE_UNIT_REMOVED(unit)
-	Dequeue(unit);
+-- The game makes a nameplate only for a player that you can attack. For each other player,
+-- the addon uses the target, the mouseover, the focus, the soft targets and the targets of units.
+function handlers.PLAYER_TARGET_CHANGED()
+	Enqueue("target");
 end
 
--- Examine the nameplates that show at login and after a loading screen.
+function handlers.UPDATE_MOUSEOVER_UNIT()
+	Enqueue("mouseover");
+end
+
+function handlers.PLAYER_FOCUS_CHANGED()
+	Enqueue("focus");
+end
+
+function handlers.PLAYER_SOFT_ENEMY_CHANGED()
+	Enqueue("softenemy");
+end
+
+function handlers.PLAYER_SOFT_FRIEND_CHANGED()
+	Enqueue("softfriend");
+end
+
+function handlers.PLAYER_SOFT_INTERACT_CHANGED()
+	Enqueue("softinteract");
+end
+
+function handlers.UNIT_TARGET(unit)
+	if IsSecret(unit) or type(unit) ~= "string" then
+		return;
+	end
+	Enqueue(unit .. "target");
+end
+
+-- Examine the nameplates, the target and the focus at login and after a loading screen.
 function handlers.PLAYER_ENTERING_WORLD()
 	ScanPlates();
+	Enqueue("target");
+	Enqueue("focus");
 end
 
 -- Starts or stops the addon. Each other text shows the condition of the addon.
@@ -223,6 +278,15 @@ local frame = CreateFrame("Frame");
 frame:SetScript("OnEvent", function(_, event, ...)
 	handlers[event](...);
 end);
+-- Use RegisterEvent only for a name that the client knows, because RegisterEvent causes an
+-- error for an unknown name. Some clients do not know PLAYER_SOFT_ENEMY_CHANGED.
+local IsEventValid = C_EventUtils and C_EventUtils.IsEventValid;
 for event in pairs(handlers) do
-	frame:RegisterEvent(event);
+	if IsEventValid then
+		if IsEventValid(event) then
+			frame:RegisterEvent(event);
+		end
+	else
+		pcall(frame.RegisterEvent, frame, event);
+	end
 end

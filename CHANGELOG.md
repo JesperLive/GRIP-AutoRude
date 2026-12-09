@@ -1,5 +1,14 @@
 # Changelog
 
+## \[Unreleased\]
+
+### Changed
+
+- The addon also finds players that have no nameplate. The game makes a nameplate only for a player that you can attack. Thus the addon also examines your target, your mouseover, your focus, your soft targets and the targets of other units.
+- The addon does the first emote immediately when the last emote is one second ago or more. Thus a short mouseover also gets its emote. The limit of one emote in each second stays.
+- At the time of the emote, the addon finds a unit token that shows the player at that time. When no token shows the player, the addon removes the player from the queue but does not record the emote. Thus the player can go into the queue again.
+- The addon loads with no error on a client that does not have `PLAYER_SOFT_ENEMY_CHANGED` and the other soft target messages.
+
 ## \[v1.0.0\] - 2026-12-08
 
 ### Added

@@ -8,16 +8,19 @@ globals = {
 
 read_globals = {
 	"C_ChatInfo",
+	"C_EventUtils",
 	"C_NamePlate",
 	"C_RestrictedActions",
 	"C_Timer",
 	"CreateFrame",
 	"DoEmote",
 	"Enum",
+	"GetTime",
 	"issecretvalue",
 	"print",
 	"UnitExists",
 	"UnitFactionGroup",
 	"UnitGUID",
 	"UnitIsPlayer",
+	"UnitTokenFromGUID",
 }
