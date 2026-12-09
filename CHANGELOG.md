@@ -2,6 +2,12 @@
 
 ## \[Unreleased\]
 
+### Added
+
+- The addon also finds players who use `/say` or do an emote near you. When no unit token shows such a player, the addon does the emote by the name of the player. A player who goes too far before the emote gets an emote with no target.
+- The addon gets the faction of such a player from the race. A race with two factions, for example Pandaren, gives no faction. Thus such a player gets no emote from this source.
+- The addon does not use `/yell`, because a yell goes farther than an emote. In WoW Forever, add-ons cannot read the combat log.
+
 ### Changed
 
 - The addon also finds players that have no nameplate. The game makes a nameplate only for a player that you can attack. Thus the addon also examines your target, your mouseover, your focus, your soft targets and the targets of other units.

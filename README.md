@@ -6,7 +6,7 @@ Part of GRIP (Gameplay Refinement & Interface Platform) by Sataana.
 
 ## How the addon operates
 
-The game has no function that gives all the players near you. An addon can see a player only through a unit token. The game makes a nameplate only for a player that you can attack. Thus the addon examines a unit from each of these sources:
+The game has no function that gives all the players near you. An addon can see a player only through a unit token or through a chat message. The game makes a nameplate only for a player that you can attack. Thus the addon examines a unit from each of these sources:
 
 - a nameplate that shows (`NAME_PLATE_UNIT_ADDED`)
 - your target (`PLAYER_TARGET_CHANGED`)
@@ -17,6 +17,12 @@ The game has no function that gives all the players near you. An addon can see a
 
 The addon uses only the items of this list that the game client has. Some clients do not have the three soft target items. At login and after a loading screen, the addon also examines each nameplate that shows, your target and your focus.
 
+The addon also examines each player who uses `/say` or does an emote near you (`CHAT_MSG_SAY`, `CHAT_MSG_EMOTE` and `CHAT_MSG_TEXT_EMOTE`). It does not examine `/yell`, because a yell goes farther than an emote. When a unit token shows the player, the addon uses that token. When no unit token shows the player, the addon gets the faction from the race of the player. Then it does the emote by the name of the player.
+
+A player who goes too far before the emote gets an emote with no target. For a race with two factions, for example Pandaren, the addon cannot find the faction. Thus such a player gets no emote from the chat source.
+
+In WoW Forever, add-ons cannot read the combat log. Thus the addon cannot use it to find players.
+
 The addon adds the unit to a queue when:
 
 - the unit is a player
@@ -25,9 +31,9 @@ The addon adds the unit to a queue when:
 
 When the last emote is one second ago or more, the addon does the emote immediately. Thus a short mouseover also gets its emote. After that, a ticker does one emote in each second at the maximum. Each player gets one `/rude` until the next login or UI reload. While an addon restriction is active (for example combat or an encounter), the queue waits.
 
-At the time of the emote, the addon finds a unit token that shows the player at that time. When no token shows the player, the addon removes the player from the queue but does not record the emote. Thus the player can go into the queue again.
+At the time of the emote, the addon finds a unit token that shows the player at that time. When no token shows the player, the addon removes the player from the queue but does not record the emote. Thus the player can go into the queue again. A player from the chat source is different: the addon does the emote by name.
 
-The addon uses `C_ChatInfo.PerformEmote("RUDE", unit)`, the same function as the `/rude` command. When the game does not have this function, the addon uses `DoEmote`. The game writes the emote line in the chat. The addon writes a chat line only after a slash command.
+The addon uses `C_ChatInfo.PerformEmote("RUDE", unit)`, the same function as the `/rude` command. For a player from the chat source with no unit token, it uses the name of the player as `unit`. When the game does not have this function, the addon uses `DoEmote`. The game writes the emote line in the chat. The addon writes a chat line only after a slash command.
 
 ## Slash command
 
@@ -39,7 +45,7 @@ The addon keeps the on or off value in its SavedVariables (`GRIP_AutoRude_DB`). 
 
 ## What you must do
 
-Show the nameplates of enemy players. The game makes a nameplate only for a player that you can attack. For a player that you cannot attack, target the player, put the mouse on the player, or set the player as your focus. An example is a player of the opposite faction with no PvP flag. The addon cannot see a player that no unit token shows.
+Show the nameplates of enemy players. The game makes a nameplate only for a player that you can attack. For a player that you cannot attack, target the player, put the mouse on the player, or set the player as your focus. An example is a player of the opposite faction with no PvP flag. The addon also sees a player who uses `/say` or does an emote near you. The addon cannot see a player that no unit token and no chat message shows.
 
 ## Release
 
