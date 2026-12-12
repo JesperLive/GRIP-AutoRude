@@ -4,7 +4,9 @@ name: Package and Release
 # uploads to CurseForge when the repository has the CF_API_KEY secret, and to
 # Wago when it has the WAGO_API_TOKEN secret. With GITHUB_OAUTH, the packager
 # also attaches the zip to the GitHub release. The packager does not upload WoW
-# Forever files to WoWInterface. Do that upload manually.
+# Forever files to WoWInterface, so the step "Upload to WoWInterface" does that
+# upload. It needs the secret WOWI_API_TOKEN and the repository variable
+# WOWI_ADDON_ID, the id of the addon page on WoWInterface.
 on:
   push:
     tags:
@@ -40,3 +42,52 @@ jobs:
 
       - name: Package and release
         uses: BigWigsMods/packager@v2
+
+      # The packager does not upload WoW Forever files to WoWInterface. This
+      # step sends the packager zip to the WoWInterface update API. The addon
+      # page must exist first: the API cannot make one, so the first upload of
+      # an addon is manual. Until the secret and the variable have values, the
+      # step writes a notice and does nothing.
+      - name: Upload to WoWInterface
+        env:
+          WOWI_API_TOKEN: ${{ secrets.WOWI_API_TOKEN }}
+          WOWI_ADDON_ID: ${{ vars.WOWI_ADDON_ID }}
+        run: |
+          if [ -z "$WOWI_API_TOKEN" ] || [ -z "$WOWI_ADDON_ID" ]; then
+            echo "::notice::The secret WOWI_API_TOKEN or the variable WOWI_ADDON_ID has no value. This run does not upload to WoWInterface."
+            exit 0
+          fi
+          shopt -s nullglob
+          ZIPS=(.release/*.zip)
+          test "${#ZIPS[@]}" -eq 1 || { echo "ERROR: .release has ${#ZIPS[@]} zip files. The upload needs exactly 1." >&2; exit 1; }
+          TOCS=(*.toc)
+          test "${#TOCS[@]}" -eq 1 || { echo "ERROR: the repository root has ${#TOCS[@]} .toc files. The upload needs exactly 1." >&2; exit 1; }
+          INTERFACES=$(grep -m1 '^## Interface:' "${TOCS[0]}" | sed 's/^## Interface://' | tr -d ' \r')
+          test -n "$INTERFACES" || { echo "ERROR: ${TOCS[0]} has no '## Interface:' line." >&2; exit 1; }
+          curl -fsS --retry 3 -o "$RUNNER_TEMP/compatible.json" https://api.wowinterface.com/addons/compatible.json
+          COMPATIBLE=""
+          IFS=',' read -ra NUMBERS <<< "$INTERFACES"
+          for NUMBER in "${NUMBERS[@]}"; do
+            ID=$(jq -r --arg n "$NUMBER" 'first(.[] | select((.interface | tostring) == $n) | .id) // empty' "$RUNNER_TEMP/compatible.json")
+            test -n "$ID" || { echo "ERROR: compatible.json has no entry with the interface $NUMBER." >&2; exit 1; }
+            COMPATIBLE="${COMPATIBLE:+$COMPATIBLE,}$ID"
+          done
+          VERSION="${GITHUB_REF_NAME#v}"
+          CHANGELOG_TEXT=$(awk '/^## \\\[v/ { n++; next } n == 1 && /^## / { exit } n == 1 && !t && !NF { next } n == 1 { t = 1; print }' CHANGELOG.md)
+          echo "Upload ${ZIPS[0]} as version $VERSION to WoWInterface addon $WOWI_ADDON_ID, compatible $COMPATIBLE."
+          STATUS=$(curl -sS -o "$RUNNER_TEMP/wowi_response.txt" -w '%{http_code}' \
+            -H @- \
+            --form-string "id=$WOWI_ADDON_ID" \
+            --form-string "version=$VERSION" \
+            --form-string "compatible=$COMPATIBLE" \
+            --form-string "changelog=$CHANGELOG_TEXT" \
+            -F "updatefile=@${ZIPS[0]}" \
+            https://api.wowinterface.com/addons/update <<< "x-api-token: $WOWI_API_TOKEN") || true
+          echo "HTTP status: $STATUS"
+          echo "Response body:"
+          cat "$RUNNER_TEMP/wowi_response.txt" 2>/dev/null || true
+          echo
+          case "$STATUS" in
+            200|202) echo "WoWInterface accepted the upload." ;;
+            *) echo "ERROR: WoWInterface returned the HTTP status $STATUS." >&2; exit 1 ;;
+          esac
