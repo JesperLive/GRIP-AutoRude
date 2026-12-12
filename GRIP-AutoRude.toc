@@ -7,6 +7,8 @@
 ## IconTexture: Interface\Icons\Ability_Warrior_BattleShout
 ## Category: GRIP
 ## Group: GRIP-AutoRude
+## X-Curse-Project-ID: 1865864
+## X-Wago-ID: 96EXngNg
 ## X-License: All Rights Reserved. See LICENSE.
 
 AutoRude.lua
