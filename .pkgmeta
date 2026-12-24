@@ -18,3 +18,4 @@ ignore:
   - Branding
   - CHANGELOG.md
   - README.md
+  - tests

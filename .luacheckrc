@@ -1,4 +1,5 @@
 std = "lua51"
+exclude_files = { "tests" }
 
 globals = {
 	"GRIP_AutoRude_DB",

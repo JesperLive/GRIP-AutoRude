@@ -47,6 +47,10 @@ The addon keeps the on or off value in its SavedVariables (`GRIP_AutoRude_DB`). 
 
 Show the nameplates of enemy players. The game makes a nameplate only for a player that you can attack. For a player that you cannot attack, target the player, put the mouse on the player, or set the player as your focus. An example is a player of the opposite faction with no PvP flag. The addon also sees a player who uses `/say` or does an emote near you. The addon cannot see a player that no unit token and no chat message shows.
 
+## Tests
+
+`lua tests/test_autorude_scan.lua AutoRude.lua` with Lua 5.1, from the root of the repository. The test has stubs of the parts of Blizzard's UI code that the addon meets. It is not in the package.
+
 ## Release
 
 A `v*` tag starts `.github/workflows/release.yml`. The BigWigs packager uploads to CurseForge when the repository has the `CF_API_KEY` secret, and to Wago when it has the `WAGO_API_TOKEN` secret. The packager does not upload WoW Forever files to WoWInterface, so the workflow step "Upload to WoWInterface" sends the zip to the WoWInterface update API. That step needs the `WOWI_API_TOKEN` secret and the `WOWI_ADDON_ID` repository variable, the id of the addon page on WoWInterface. When one of the two has no value, the step writes a notice and does not upload. The API cannot make an addon page, so the first upload is manual; then set `WOWI_ADDON_ID`.
