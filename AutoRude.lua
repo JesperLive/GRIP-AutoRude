@@ -294,13 +294,11 @@ function Process()
 	end
 end
 
--- Examines each nameplate that shows at this time.
+-- Examines each nameplate that shows at this time. The unit tokens of the nameplates are
+-- nameplate1 to nameplate40, and Enqueue ignores a token that has no unit.
 local function ScanPlates()
-	for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
-		local token = plate.namePlateUnitToken;
-		if not IsSecret(token) and type(token) == "string" then
-			Enqueue(token);
-		end
+	for i = 1, 40 do
+		Enqueue("nameplate" .. i);
 	end
 end
 

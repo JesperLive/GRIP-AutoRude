@@ -1,5 +1,11 @@
 # Changelog
 
+## \[v1.0.1\] - 2026-12-24
+
+### Fixed
+
+- `/autorude on` now also gives a `/rude` to the players of the opposite faction whose nameplates already show at that moment.
+
 ## \[v1.0.0\] - 2026-12-12
 
 ### Added
