@@ -41,7 +41,7 @@ jobs:
           echo "The CHANGELOG heading agrees with the tag $GITHUB_REF_NAME."
 
       - name: Package and release
-        uses: BigWigsMods/packager@v2
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
 
       # The packager does not upload WoW Forever files to WoWInterface. This
       # step sends the packager zip to the WoWInterface update API. The addon
