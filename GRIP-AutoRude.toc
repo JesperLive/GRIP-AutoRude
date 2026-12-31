@@ -9,6 +9,7 @@
 ## Group: GRIP-AutoRude
 ## X-Curse-Project-ID: 1865864
 ## X-Wago-ID: 96EXngNg
+## X-WoWI-ID: 27386
 ## X-License: All Rights Reserved. See LICENSE.
 
 AutoRude.lua

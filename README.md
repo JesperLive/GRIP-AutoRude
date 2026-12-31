@@ -53,7 +53,9 @@ Show the nameplates of enemy players. The game makes a nameplate only for a play
 
 ## Release
 
-A `v*` tag starts `.github/workflows/release.yml`. The BigWigs packager uploads to CurseForge when the repository has the `CF_API_KEY` secret, and to Wago when it has the `WAGO_API_TOKEN` secret. The packager does not upload WoW Forever files to WoWInterface, so the workflow step "Upload to WoWInterface" sends the zip to the WoWInterface update API. That step needs the `WOWI_API_TOKEN` secret and the `WOWI_ADDON_ID` repository variable, the id of the addon page on WoWInterface. When one of the two has no value, the step writes a notice and does not upload. The API cannot make an addon page, so the first upload is manual; then set `WOWI_ADDON_ID`.
+A `v*` tag starts `.github/workflows/release.yml`. Our own program, `.github/scripts/release_addon.py`, makes the zip and sends it to the GitHub release, CurseForge, Wago and WoWInterface. The numbers of the addon's pages stand in the `.toc`, and the keys are the secrets `CF_API_KEY`, `WAGO_API_TOKEN` and `WOWI_API_TOKEN`. If one of them is missing, nothing goes out.
+
+When one site refuses the file, the others still get it. Run the workflow again after the repair: it sends only what is missing. Started by hand, the workflow shows what a release would send and sends nothing.
 
 ## Licence
 
