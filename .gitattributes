@@ -1,0 +1,2 @@
+# Text files have LF line ends, in git and on disk
+* text=auto eol=lf
