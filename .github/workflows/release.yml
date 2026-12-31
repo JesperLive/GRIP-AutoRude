@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: The tag for the dry run. Empty means the newest one.
+        description: A tag, or the version that comes next. Empty means the newest tag.
         type: string
 
 jobs:
@@ -41,6 +41,5 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
             python3 .github/scripts/release_addon.py publish --repo . --tag "$GITHUB_REF_NAME"
           else
-            TAG="${TAG:-$(git describe --tags --abbrev=0 --match 'v*')}"
             python3 .github/scripts/release_addon.py publish --repo . --tag "$TAG" --dry-run
           fi

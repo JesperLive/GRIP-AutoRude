@@ -18,7 +18,7 @@ Four rules hold everywhere:
 Commands: pack, exam, publish, libs.
 
 Created: 2026-12-30
-Updated: 2026-12-30
+Updated: 2026-12-31 (the tag is looked up in the form that GitHub takes; a dry run of a version to come)
 """
 
 import argparse
@@ -137,6 +137,14 @@ def find_commit(repo, ref):
     return commit, version
 
 
+def newest_tag(repo):
+    """The newest tag of a release in the history of HEAD."""
+    try:
+        return git(repo, "describe", "--tags", "--abbrev=0", "--match", "v*").decode().strip()
+    except Stop:
+        raise Stop("no tag that starts with v is in the history of HEAD, so name one with --tag") from None
+
+
 def read_commit(repo, commit):
     """{path: content} of a commit, byte for byte as git holds it. A link or a submodule has the content None.
 
@@ -222,10 +230,14 @@ def is_left_out(path, ignore):
 
 
 class Package:
-    """What one commit gives: files, the .pkgmeta, the texts of the commit, and what is missing or marked."""
+    """What one commit gives: files, the .pkgmeta, the texts of the commit, and what is missing or marked.
 
-    def __init__(self, repo, ref, libs=None):
-        self.commit, self.version = find_commit(repo, ref)
+    version is a name for a commit that has no tag yet.
+    """
+
+    def __init__(self, repo, ref, libs=None, version=""):
+        self.commit, found = find_commit(repo, ref)
+        self.version = version or found
         self.time = int(git(repo, "show", "-s", "--format=%ct", self.commit))
         self.source = read_commit(repo, self.commit)
         self.meta = read_pkgmeta(self.text(".pkgmeta"))
@@ -417,7 +429,7 @@ def download_zip(slug, tag):
 
 
 def exam(args):
-    tag = args.tag or git(args.repo, "describe", "--tags", "--abbrev=0").decode().strip()
+    tag = args.tag or newest_tag(args.repo)
     package = Package(args.repo, tag)
     theirs = read_zip(args.zip) if args.zip else download_zip(slug_of(args.repo), tag)
     for mark in package.marks:
@@ -647,9 +659,15 @@ class GitHub:
     def url(self, path):
         return "%s/repos/%s/%s" % (BASES["github"], self.slug, path)
 
-    def read(self):
+    def read(self, is_tag=True):
         """Read the release and its record. This changes nothing."""
-        found = ask_json(self.url("commits/tags/" + self.tag), self.headers())["sha"]
+        # GitHub's page names tags/TAG for this address, and GitHub answers that with 422 (six addons, 2026-12-31).
+        status, body = ask(self.url("commits/refs/tags/" + self.tag), self.headers())
+        if status not in (200, 404, 422):
+            raise Refused("status %d for the tag" % status)
+        if status != 200 and is_tag:
+            raise Stop("GitHub does not have the tag %s yet. Push it, and run again" % self.tag)
+        found = json.loads(body)["sha"] if status == 200 else self.commit
         if found != self.commit:
             raise Stop("the tag %s is commit %s here and %s at GitHub" % (self.tag, self.commit, found))
         status, body = ask(self.url("releases/tags/" + self.tag), self.headers())
@@ -837,10 +855,17 @@ def unknown_text(site, number):
 
 
 def publish(args):
-    package = Package(args.repo, args.tag)
-    if package.version != args.tag or not git(args.repo, "tag", "--list", args.tag).strip():
-        raise Stop("%s is not a tag" % args.tag)
-    good = True  # for a dry run: the package is whole, and each site with a number and a key gave its patches
+    tag = args.tag or (newest_tag(args.repo) if args.dry_run else "")
+    is_tag = git(args.repo, "tag", "--list", tag).decode().split() == [tag]
+    if not is_tag and not args.dry_run:
+        raise Stop("%s is not a tag" % (tag or "an empty text"))
+    if not is_tag and not re.fullmatch(r"v\d[A-Za-z0-9._+-]*", tag):
+        raise Stop("%s is neither a tag nor a version such as v1.2.3" % tag)
+    package = Package(args.repo, tag if is_tag else "HEAD", version=tag)
+    if not is_tag:
+        say("%s is not a tag yet. This is what commit %s would send as %s." % (tag, package.commit[:12], tag))
+    # For a dry run: the package and the notes are whole, and each site with a number and a key gave its patches.
+    good = True
     try:
         package.must_be_whole()
     except Stop as e:
@@ -848,7 +873,14 @@ def publish(args):
             raise
         good = False
         say("A real run would stop here: %s" % e)
-    notes, interfaces, toc = read_notes(package), package.interfaces(), package.toc()
+    try:
+        notes = read_notes(package)
+    except Stop as e:
+        if not args.dry_run:
+            raise
+        good, notes = False, ""
+        say("A real run would stop here: %s" % e)
+    interfaces, toc = package.interfaces(), package.toc()
     about = package.release_json()
     wanted = args.only.split(",") if args.only else ["github", *SITES]
     for site in wanted:
@@ -868,7 +900,7 @@ def publish(args):
 
     if hub.key:
         try:
-            hub.read()
+            hub.read(is_tag)
             content = hub.check_zip(package.zip_name(), package.files)
         except (Stop, Refused) as e:
             if not args.dry_run:
@@ -987,7 +1019,7 @@ def main(argv=None):
     one.add_argument("--zip", help="this zip instead of the one at GitHub")
     one.set_defaults(run=exam)
     one = commands.add_parser("publish", help="publish a tag to GitHub and the three sites")
-    one.add_argument("--tag", required=True)
+    one.add_argument("--tag", default="", help="a dry run also takes a version to come, or nothing for the newest tag")
     one.add_argument("--dry-run", action="store_true", help="ask for the lists, print every call, send nothing")
     one.add_argument("--only", help="only these sites, with commas: github, " + ", ".join(SITES))
     one.set_defaults(run=publish)
