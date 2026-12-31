@@ -4,7 +4,8 @@ name: Package and Release
 # It checks the newest heading of CHANGELOG.md, makes the zip, and sends it to the
 # GitHub release, CurseForge, Wago and WoWInterface. The .toc holds the numbers of
 # the addon's pages. A start by hand is a dry run: it prints what a release would
-# send, and sends nothing.
+# send, and sends nothing. Only with send it publishes a tag, for a release that broke
+# off over a fault in the program at that tag.
 on:
   push:
     tags:
@@ -14,6 +15,14 @@ on:
       tag:
         description: A tag, or the version that comes next. Empty means the newest tag.
         type: string
+      send:
+        description: Publish this tag with the release program of this branch, wherever it is not out yet.
+        type: boolean
+
+# Two runs at the same time could send the same file twice, so the second one waits.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -37,9 +46,12 @@ jobs:
           WOWI_API_TOKEN: ${{ secrets.WOWI_API_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
+          SEND: ${{ inputs.send }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
             python3 .github/scripts/release_addon.py publish --repo . --tag "$GITHUB_REF_NAME"
+          elif [ "$SEND" = "true" ]; then
+            python3 .github/scripts/release_addon.py publish --repo . --tag "$TAG"
           else
             python3 .github/scripts/release_addon.py publish --repo . --tag "$TAG" --dry-run
           fi
