@@ -322,15 +322,20 @@ class Package:
         return "%s-%s.zip" % (self.name, self.version)
 
     def zip_bytes(self):
-        """The zip. Its bytes can differ from one build of zlib to the next, and the files in it cannot."""
+        """The zip. Its bytes can differ from one build of zlib to the next, and the files in it cannot.
+
+        Its first entry is the folder of the addon, as in a zip of zip -r. Wago takes a zip for something else when its
+        first entry is a packed .md file, and refused EMS v2.8.1 for that (found with 19 forms on 2027-01-01).
+        """
         stamp = time.gmtime(self.time)[:6]
         out = io.BytesIO()
         with zipfile.ZipFile(out, "w") as z:
-            for path in sorted(self.files):
+            for path in (self.name + "/", *sorted(self.files)):
                 entry = zipfile.ZipInfo(path, stamp)
                 entry.create_system = 3
-                entry.external_attr = 0o100644 << 16
-                z.writestr(entry, self.files[path], zipfile.ZIP_DEFLATED, 9)
+                entry.external_attr = (0o40755 << 16) | 0x10 if entry.is_dir() else 0o100644 << 16
+                how = zipfile.ZIP_STORED if entry.is_dir() else zipfile.ZIP_DEFLATED
+                z.writestr(entry, self.files.get(path, b""), how, 9)
         return out.getvalue()
 
     def fingerprint(self):
