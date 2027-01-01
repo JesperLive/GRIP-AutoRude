@@ -280,6 +280,9 @@ class Package:
             raise Stop("%s is not in the commit" % path)
         return data.decode("utf-8-sig").replace("\r\n", "\n")
 
+    def changelog(self):
+        return self.text(self.meta["manual-changelog"].get("filename", "CHANGELOG.md"))
+
     def license(self):
         """The name of the licence file, or an empty text for an addon that names none and has none."""
         name = self.meta.get("license-output", "LICENSE")
@@ -586,25 +589,100 @@ def find_patches(site, key, interfaces):
     return found
 
 
-def site_call(site, number, package, notes, patches):
-    """(url, fields, name of the file field) of the upload to one site."""
+def bbcode(text):
+    """One paragraph of Markdown in BBCode: code, a sign behind a backslash, links, bold and italic."""
+    kept = []
+
+    def keep(part):
+        kept.append(part)
+        return "\0%d\0" % (len(kept) - 1)
+
+    text = re.sub(r"`([^`]+)`", lambda m: keep('[font="monospace"]%s[/font]' % m.group(1)), text)
+    text = re.sub(r"\\([!-/:-@\[-`{-~])", lambda m: keep(m.group(1)), text)
+    text = re.sub(r"\[([^\]]+)\]\((\S+?)\)", r'[url="\2"]\1[/url]', text)
+    text = re.sub(r"\*\*(.+?)\*\*", r"[b]\1[/b]", text)
+    text = re.sub(r"(?<![\w*])\*(?! )([^*]+)\*(?![\w*])", r"[i]\1[/i]", text)
+    return re.sub("\0(\\d+)\0", lambda m: kept[int(m.group(1))], text)
+
+
+def to_bbcode(text):
+    """A changelog in BBCode. It knows headings, lists, quotes, rules and paragraphs, and joins a line that goes on.
+
+    WoWInterface reads a letter outside ASCII as two or three others, so each of them goes as a number, &#8594;.
+    """
+    out, words, mark, depths, blank = [], [], "", [], False
+
+    def end_paragraph():
+        nonlocal mark
+        if words:
+            out.append(mark + bbcode(" ".join(words)))
+            out.extend([] if depths else [""])
+        words.clear()
+        mark = ""
+
+    def end_lists(depth=-1):
+        end_paragraph()
+        while depths and depths[-1] > depth:
+            depths.pop()
+            out.extend(["[/list]"] if depths else ["[/list]", ""])
+
+    for line in text.split("\n"):
+        depth, line = len(line) - len(line.lstrip()), line.strip()
+        heading, item = re.match(r"(#+)\s+(.*)", line), re.match(r"[-*+]\s+(.*)", line)
+        if not line:
+            end_paragraph()
+        elif heading:
+            end_lists()
+            out.extend(['[size="%d"]%s[/size]' % (max(7 - len(heading.group(1)), 3), bbcode(heading.group(2))), ""])
+        elif re.fullmatch(r"(-{3,}|\*{3,}|_{3,})", line):
+            end_lists()
+            out.extend(["_" * 77, ""])
+        elif line.startswith(">"):
+            end_lists()
+            quoted = bbcode(line[1:].strip())
+            if out[-2:] == ["[/quote]", ""] and not blank:
+                out[-2:] = [quoted, "[/quote]", ""]
+            else:
+                out.extend(["[quote]", quoted, "[/quote]", ""])
+        elif item:
+            end_lists(depth)
+            if not depths or depths[-1] < depth:
+                depths.append(depth)
+                out.append("[list]")
+            mark = "[*]"
+            words.append(item.group(1))
+        else:
+            if blank and depths and depth <= depths[-1]:
+                end_lists(depth - 1)
+            words.append(line)
+        blank = not line
+    end_lists()
+    return "\n".join(out).strip().encode("ascii", "xmlcharrefreplace").decode("ascii")
+
+
+def site_call(site, number, package, patches):
+    """(url, fields, name of the file field) of the upload to one site.
+
+    Each site gets the whole changelog, as the packager sent it. LazyGrip's site reads the sections at Wago, with their
+    headings. WoWInterface shows Markdown as it is written, so it gets BBCode.
+    """
     level = next((word for word in ("alpha", "beta") if word in package.version.lower()), "")
     if site == "wowinterface":
         fields = {
             "id": number,
             "version": package.version.removeprefix("v"),
             "compatible": ",".join(patches),
-            "changelog": notes,
+            "changelog": to_bbcode(package.changelog()),
         }
         return BASES[site] + "/addons/update", fields, "updatefile"
     if site == "wago":
-        metadata = {"label": package.version, "stability": level or "stable", "changelog": notes}
+        metadata = {"label": package.version, "stability": level or "stable", "changelog": package.changelog()}
         for (_, kind, _), patch in zip(package.interfaces(), patches, strict=True):
             metadata.setdefault(KINDS[kind][2], []).append(patch)
         url = "%s/api/projects/%s/version" % (BASES[site], number)
     else:
         metadata = {
-            "changelog": notes,
+            "changelog": package.changelog(),
             "changelogType": "markdown",
             "displayName": package.version,
             "gameVersions": patches,
@@ -622,7 +700,7 @@ def read_notes(package):
     """The newest section of the changelog, without its heading. The heading has to be the one of this version."""
     path = package.meta["manual-changelog"].get("filename", "CHANGELOG.md")
     heading, body = "", []
-    for line in package.text(path).split("\n"):
+    for line in package.changelog().split("\n"):
         if not heading and re.match(r"##\s", line):
             heading = line
         elif heading and re.match(r"##\s+\\?\[", line):
@@ -927,7 +1005,7 @@ def publish(args):
         else:
             try:
                 patches = find_patches(site, keys[site], interfaces)
-                calls[site] = site_call(site, numbers[site], package, notes, patches)
+                calls[site] = site_call(site, numbers[site], package, patches)
             except Refused as e:
                 good = good and not keys[site]
                 results[site] = False, "not sent, because its list of patches did not come: %s" % e
